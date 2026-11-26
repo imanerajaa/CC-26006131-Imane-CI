@@ -1,0 +1,498 @@
+% =====================================================================
+%  RAPPORT À COMPLÉTER
+%  Examen individuel (Partie B) : projet de science des données
+%  appliqué à la finance. S7 FIN et CI, cours BD & DS, ENCG-2026.
+%
+%  Mode d'emploi
+%  1. Remplacez chaque \acompleter{...} (texte rouge) et chaque
+%     \acel{...} (cellule rouge) par votre contenu. Rien ne doit rester
+%     en rouge dans la version remise. Après chaque compilation, le
+%     journal indique le nombre d'éléments qui restent à compléter.
+%  2. Compilez avec pdfLaTeX (sur Overleaf : compilateur pdfLaTeX).
+%     Compilez deux fois pour mettre à jour les renvois et les citations.
+%  3. Les figures sont cherchées dans ../figures/ puis dans figures/.
+%     Tant qu'une figure manque, un cadre la remplace : le document
+%     compile toujours. Sur Overleaf, créez un dossier figures/ et
+%     téléversez-y vos images.
+%  4. Citations : chaque source de la liste « Références et citations »
+%     a une clé (par exemple lie1). Citez-la dans le texte avec \cite{lie1}.
+%  5. Longueur : celle fixée par l'énoncé. Les lignes qui commencent
+%     par % sont des aides : vous pouvez les supprimer.
+%  6. Caractères spéciaux : écrivez \_ pour un tiret bas (par exemple
+%     \texttt{n\_estimators}), \% pour un pourcentage, \& pour &.
+%  7. Page de garde : les logos de l'Université Hassan 1er
+%     (logo_universite_hassan1.png) et de l'ENCG Settat
+%     (logo_encg_settat.png) sont fournis : laissez-les à côté de
+%     rapport.tex (ou dans figures/).
+%  8. Votre photo (format identité) : placez-la à côté de rapport.tex,
+%     nommée photo_etudiant.jpg ou photo_etudiant.png. Elle remplace
+%     automatiquement la photo modèle (photo_modele.png), qui s'affiche
+%     en attendant avec la mention « Remplacez par votre photo ».
+%  9. Lien GitHub : remplacez l'adresse dans la commande \lienDepot
+%     ci-dessous (une seule fois). Il s'affiche sur la page de garde et
+%     en annexe, en rouge tant qu'il n'est pas modifié.
+% 10. Remettez rapport.tex, rapport.pdf, les deux logos et votre photo
+%     dans le dossier rapport/ de votre dépôt CodeApogee-Nom-Groupe.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\frenchsetup{StandardLists=true}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[labelsep=colon]{caption}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+
+% ========== Mise en page et commandes du gabarit (ne pas modifier) ==========
+\addto\captionsfrench{%
+  \renewcommand{\tablename}{Tableau}%
+  \renewcommand{\refname}{Références et citations}}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\emergencystretch}{2em}
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {1.2ex \@plus 0.4ex \@minus 0.2ex}{-1em}{\normalfont\normalsize\bfseries}}
+\makeatother
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newcounter{nbacompleter}
+\DeclareRobustCommand{\acompleter}[1]{%
+  \stepcounter{nbacompleter}\textcolor{red}{\textit{[À compléter : #1]}}}
+\DeclareRobustCommand{\acel}[1]{%
+  \stepcounter{nbacompleter}\textcolor{red}{\textit{#1}}}
+% \insererfigure{fichier}{légende}{étiquette}
+\newcommand{\insererfigure}[3]{%
+  \begin{figure}[htbp]
+    \centering
+    \IfFileExists{../figures/#1}{\includegraphics[width=0.62\linewidth]{../figures/#1}}{%
+      \IfFileExists{figures/#1}{\includegraphics[width=0.62\linewidth]{figures/#1}}{%
+        \fbox{\parbox[c][2.4cm][c]{0.6\linewidth}{\centering\small
+          Figure à insérer : \texttt{figures/\detokenize{#1}}}}}}
+    \caption{#2}
+    \label{#3}
+  \end{figure}}
+% ---------- VOTRE LIEN GITHUB : remplacez l'adresse ci-dessous ----------
+\newcommand{\lienDepot}{https://github.com/identifiant/CodeApogee-Nom-Groupe}
+% -------------------------------------------------------------------------
+\newcommand{\lienParDefaut}{https://github.com/identifiant/CodeApogee-Nom-Groupe}
+\newcommand{\afficherlien}{%
+  \ifx\lienDepot\lienParDefaut
+    \stepcounter{nbacompleter}\textcolor{red}{\expandafter\url\expandafter{\lienDepot}}%
+  \else
+    \expandafter\url\expandafter{\lienDepot}%
+  \fi}
+% Photo de l'étudiant(e) : photo_etudiant.jpg ou photo_etudiant.png.
+% Tant qu'elle manque, la photo modèle (photo_modele.png) s'affiche avec la
+% mention « Remplacez par votre photo », et compte comme élément à compléter.
+\newcommand{\photo}[1]{\includegraphics[width=3.5cm,height=4.5cm,keepaspectratio]{#1}}
+\newcommand{\insererphoto}{%
+  \IfFileExists{photo_etudiant.jpg}{\photo{photo_etudiant.jpg}}{%
+    \IfFileExists{photo_etudiant.png}{\photo{photo_etudiant.png}}{%
+    \IfFileExists{photo_modele.png}{\stepcounter{nbacompleter}\photo{photo_modele.png}\\[3pt]%
+      {\scriptsize\textcolor{red}{\textit{Remplacez par votre photo}}}}{%
+      \fbox{\parbox[c][4.5cm][c]{3.5cm}{\centering\small\textcolor{red}{\textit{Photo de\\ l'étudiant(e)}}\\[4pt]
+        \scriptsize\texttt{photo\_etudiant.jpg}}}}}}}
+% Logos de la page de garde : déposez les deux fichiers à côté de rapport.tex
+% (ou dans figures/). Modifiez les noms ci-dessous si vos fichiers s'appellent autrement.
+\newcommand{\fichierlogouniv}{logo_universite_hassan1.png}
+\newcommand{\fichierlogo}{logo_encg_settat.png}
+% \chercherimage{fichier}{options}{largeur du cadre}{hauteur du cadre}{texte du cadre}
+\newcommand{\chercherimage}[5]{%
+  \IfFileExists{#1}{\includegraphics[#2]{#1}}{%
+    \IfFileExists{figures/#1}{\includegraphics[#2]{figures/#1}}{%
+      \IfFileExists{../figures/#1}{\includegraphics[#2]{../figures/#1}}{%
+        \fbox{\parbox[c][#4][c]{#3}{\centering\small #5\\[2pt]
+          \tiny\texttt{\detokenize\expandafter{#1}}}}}}}}
+\newcommand{\insererlogouniv}{\chercherimage{\fichierlogouniv}{height=1.9cm}{5.2cm}{1.9cm}{Logo de l'Université Hassan 1\ier}}
+\newcommand{\insererlogo}{\chercherimage{\fichierlogo}{height=2.5cm}{2.5cm}{2.5cm}{Logo de l'ENCG Settat}}
+\AtEndDocument{\ifnum\value{nbacompleter}>0
+  \typeout{ATTENTION : il reste \arabic{nbacompleter} élément(s) à compléter.}\fi}
+% ===========================================================================
+
+\begin{document}
+
+% =====================================================================
+%  PAGE DE GARDE (non comptée dans la longueur du rapport)
+% =====================================================================
+\begin{titlepage}
+  \centering
+  % Logos : Université Hassan 1er à gauche, ENCG Settat à droite
+  \noindent
+  \begin{minipage}[c]{0.5\linewidth}\raggedright\insererlogouniv\end{minipage}%
+  \begin{minipage}[c]{0.5\linewidth}\raggedleft\insererlogo\end{minipage}\par
+  \vspace{0.9cm}
+  {\large Université Hassan 1\ier{} de Settat}\par
+  \vspace{0.2cm}
+  {\Large\bfseries École Nationale de Commerce et de Gestion de Settat}\par
+  \vspace{0.1cm}
+  {\large ENCG Settat}\par
+  \vspace{1.6cm}
+  \rule{\linewidth}{0.8pt}\par
+  \vspace{0.5cm}
+  {\large Cours BD \& DS : examen individuel (Partie B)}\par
+  \vspace{0.3cm}
+  {\Large Rapport de projet de science des données appliquée à la finance}\par
+  \vspace{0.7cm}
+  {\LARGE\bfseries \acompleter{FXX : titre du sujet}}\par
+  \vspace{0.5cm}
+  \rule{\linewidth}{0.8pt}\par
+  \vfill
+  \begin{minipage}[c]{0.66\linewidth}
+  \large
+  \begin{tabular}{@{}ll@{}}
+    Réalisé par          & \acel{nom et prénom} \\[3pt]
+    Code Apogée          & \acel{code Apogée} \\[3pt]
+    Groupe et filière    & \acel{groupe}, S7 \acel{FIN ou CI} \\[3pt]
+    Algorithme principal & \acel{numéro et nom (annexe A de l'énoncé)} \\[3pt]
+    Enseignant        & {A. Larhlimi} \\[3pt]
+  \end{tabular}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.3\linewidth}
+    \centering\insererphoto
+  \end{minipage}\par
+  \vspace{0.8cm}
+  {\large\textbf{Dépôt GitHub :} \afficherlien}\par
+  \vfill
+  {\large Année universitaire 2026-2027}\par
+  \vspace{0.2cm}
+  Remis le \today
+\end{titlepage}
+
+% =====================================================================
+\section{Introduction}
+\label{sec:introduction}
+% 8 à 12 lignes. Elle reprend la cellule d'en-tête du notebook.
+% =====================================================================
+\paragraph{Contexte.} \acompleter{le problème en rapport avec le commerce internationnal, pourquoi il compte, qui utiliserait le résultat et pour quelle décision (2 à 3 lignes)}
+
+\paragraph{Problématique.} \acompleter{une question précise, à laquelle vos données peuvent répondre}
+
+\paragraph{Objectif mesurable.} \acompleter{métrique principale, référence naïve, période ou jeu de test, et seuil de réussite fixé avant de voir les résultats}
+
+\paragraph{Nature du problème.} \acompleter{régression, classification, partitionnement, détection d'anomalies, réduction de dimension ou renforcement, et pourquoi}
+
+\paragraph{Organisation du rapport.} La section~\ref{sec:etat} présente l'état de l'art et la section~\ref{sec:travaux} les travaux liés. Les sections~\ref{sec:donnees} à~\ref{sec:protocole} décrivent les données, leur exploration, leur préparation, l'algorithme retenu et le protocole expérimental. La section~\ref{sec:resultats} présente les résultats, discutés en section~\ref{sec:discussion}, avant la conclusion (section~\ref{sec:conclusion}).
+
+% =====================================================================
+\section{État de l'art}
+\label{sec:etat}
+% 6 à 10 lignes et le tableau. L'état de l'art présente les GRANDES
+% FAMILLES de méthodes utilisées pour ce type de problème (approches
+% statistiques ou économétriques classiques, apprentissage automatique,
+% référence naïve habituelle du domaine), avec leurs atouts et limites.
+% Chaque affirmation est appuyée par une citation \cite{...}.
+% =====================================================================
+\acompleter{panorama des approches utilisées pour ce type de problème en finance, avec citations, par exemple \cite{etat1}}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Panorama des approches pour ce type de problème}
+  \label{tab:etat}
+  \small
+  \begin{tabular}{@{}P{3cm} P{4.3cm} P{3.5cm} P{3.5cm} l@{}}
+    \toprule
+    Approche & Principe & Atouts & Limites & Réf. \\
+    \midrule
+    \acel{référence naïve du domaine} & \acel{principe} & \acel{atouts} & \acel{limites} & \acel{\cite{etat1}} \\
+    \acel{approche classique} & \acel{principe} & \acel{atouts} & \acel{limites} & \acel{\cite{etat1}} \\
+    \acel{apprentissage automatique} & \acel{principe} & \acel{atouts} & \acel{limites} & \acel{\cite{etat1}} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Travaux liés}
+\label{sec:travaux}
+% Deux ou trois ÉTUDES PRÉCISES qui traitent un problème proche du vôtre
+% (même question, mêmes données ou même méthode). Pour chacune : données,
+% méthode, résultat principal, et ce qui distingue votre travail.
+% =====================================================================
+\begin{table}[htbp]
+  \centering
+  \caption{Travaux liés}
+  \label{tab:travaux}
+  \small
+  \begin{tabular}{@{}P{2.4cm} P{2.8cm} P{2.8cm} P{3.4cm} P{3.8cm}@{}}
+    \toprule
+    Travail & Données & Méthode & Résultat principal & Différence avec ce travail \\
+    \midrule
+    \acel{auteurs, année \cite{lie1}} & \acel{données} & \acel{méthode} & \acel{résultat chiffré} & \acel{ce qui change ici} \\
+    \acel{auteurs, année \cite{lie2}} & \acel{données} & \acel{méthode} & \acel{résultat chiffré} & \acel{ce qui change ici} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Positionnement.} \acompleter{ce que votre travail reprend de ces études et ce qu'il apporte (2 à 3 lignes)}
+
+% =====================================================================
+\section{Jeu de données}
+\label{sec:donnees}
+% =====================================================================
+\begin{itemize}
+  \item \textbf{Nom et source :} \acompleter{nom du jeu et organisme} \cite{donnees}, \url{https://adresse-exacte-du-jeu}
+  \item \textbf{Date d'extraction :} \acompleter{jj/mm/aaaa}
+  \item \textbf{Licence ou conditions d'utilisation :} \acompleter{licence, ou « non précisée par la source »}
+  \item \textbf{Taille :} \acompleter{nombre} observations et \acompleter{nombre} variables, de \acompleter{début} à \acompleter{fin}, fréquence \acompleter{quotidienne, hebdomadaire, mensuelle...}
+  \item \textbf{Unité d'observation :} \acompleter{ce que représente une ligne}
+  \item \textbf{Variable cible :} \acompleter{nom et mode de construction, ou « aucune » en non supervisé}
+  \item \textbf{Adéquation :} \acompleter{pourquoi ce jeu permet de répondre à la problématique}
+  \item \textbf{Limites :} \acompleter{valeurs manquantes, déséquilibre, biais de survie, révisions des séries, période couverte}
+\end{itemize}
+
+% Cinq à huit variables suffisent. Ajoutez ou retirez des lignes.
+% Les variables que vous créez figurent aussi ici, avec leur formule.
+\begin{table}[htbp]
+  \centering
+  \caption{Dictionnaire des principales variables}
+  \label{tab:dictionnaire}
+  \small
+  \begin{tabular}{@{}l P{5.6cm} l l l c@{}}
+    \toprule
+    Variable & Description & Type & Unité & Rôle & Manquants (\%) \\
+    \midrule
+    \acel{nom} & \acel{ce qu'elle mesure} & \acel{type} & \acel{unité} & \acel{cible} & \acel{0} \\
+    \acel{nom} & \acel{ce qu'elle mesure} & \acel{type} & \acel{unité} & \acel{explicative} & \acel{0} \\
+    \acel{nom} & \acel{ce qu'elle mesure} & \acel{type} & \acel{unité} & \acel{explicative} & \acel{0} \\
+    \acel{nom} & \acel{ce qu'elle mesure} & \acel{type} & \acel{unité} & \acel{explicative} & \acel{0} \\
+    \acel{nom} & \acel{ce qu'elle mesure} & \acel{type} & \acel{unité} & \acel{date} & \acel{0} \\
+    \acel{nom créé} & \acel{formule, par exemple $r_t = \ln(P_t / P_{t-1})$} & \acel{type} & \acel{unité} & \acel{explicative} & \acel{0} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Exploration}
+\label{sec:exploration}
+% =====================================================================
+\paragraph{Statistiques descriptives.} \acompleter{les chiffres utiles au problème : moyenne, écart-type, extrêmes, répartition des classes}
+
+\paragraph{Qualité des données.} \acompleter{valeurs manquantes, doublons, valeurs atypiques : méthode de détection, décision prise et justification. En finance, une valeur extrême est souvent réelle}
+
+\insererfigure{fig1_description.png}{\acompleter{titre de la figure 1}}{fig:1}
+
+\noindent\textbf{Lecture de la figure~\ref{fig:1}.} \acompleter{ce que montre la figure et ce que vous en concluez (2 à 4 lignes)}
+
+\insererfigure{fig2_description.png}{\acompleter{titre de la figure 2}}{fig:2}
+
+\noindent\textbf{Lecture de la figure~\ref{fig:2}.} \acompleter{ce que montre la figure et ce que vous en concluez (2 à 4 lignes)}
+
+% =====================================================================
+\section{Préparation}
+\label{sec:preparation}
+% =====================================================================
+\begin{itemize}
+  \item \textbf{Nettoyage :} \acompleter{traitements appliqués et raisons}
+  \item \textbf{Variables créées :} \acompleter{retards, moyennes glissantes, écarts ; formules dans le tableau~\ref{tab:dictionnaire}}
+  \item \textbf{Encodage et mise à l'échelle :} \acompleter{ce qui est fait, ou pourquoi ce n'est pas nécessaire pour l'algorithme retenu}
+\end{itemize}
+
+\paragraph{Prévention des fuites.}
+% Cochez en remplaçant $\square$ par $\boxtimes$. Rayez ce qui ne s'applique pas à votre sujet.
+\begin{itemize}
+  \item[$\square$] Transformations ajustées sur l'apprentissage seulement, dans un \texttt{Pipeline}.
+  \item[$\square$] Découpage chronologique, sans mélange (données datées).
+  \item[$\square$] Variables construites avec le passé seulement ; écart de $h$ observations si la cible porte sur un horizon $h$.
+  \item[$\square$] Aucune variable ne contient la cible, même indirectement.
+  \item[$\square$] Jeu de test utilisé une seule fois, à la fin.
+\end{itemize}
+\acompleter{comment vous avez vérifié l'alignement des dates, par exemple en affichant quelques lignes date, variables, cible}
+
+% =====================================================================
+\section{Algorithme}
+\label{sec:algorithme}
+% 6 à 10 lignes pour le principe.
+% =====================================================================
+\paragraph{Choix.} \acompleter{algorithme retenu et numéro dans l'annexe A de l'énoncé, raisons du choix au regard de l'état de l'art, et pourquoi un autre algorithme plausible a été écarté}
+
+\paragraph{Principe.} \acompleter{intuition et étapes d'apprentissage ; implémentation scikit-learn \cite{sklearn}}
+
+\paragraph{Formule essentielle.}
+% Remplacez la formule rouge par celle de votre algorithme, par exemple
+% \hat{y} = \beta_0 + \sum_{j=1}^{p} \beta_j x_j   (régression linéaire)
+\begin{equation}
+  {\color{red} \hat{y} = f(x_1, \dots, x_p)}
+  \label{eq:principale}
+\end{equation}
+où \acompleter{définition de chaque symbole de l'équation~\eqref{eq:principale}}.
+
+\paragraph{Paramètres appris.} \acompleter{ce que l'algorithme estime à partir des données}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Hyperparamètres étudiés}
+  \label{tab:hyper}
+  \small
+  \begin{tabular}{@{}l P{6.4cm} l l@{}}
+    \toprule
+    Hyperparamètre & Rôle et effet attendu & Valeurs testées & Valeur retenue \\
+    \midrule
+    \acel{nom} & \acel{rôle et effet attendu} & \acel{valeurs} & \acel{valeur} \\
+    \acel{nom} & \acel{rôle et effet attendu} & \acel{valeurs} & \acel{valeur} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Protocole expérimental}
+\label{sec:protocole}
+% =====================================================================
+\begin{table}[htbp]
+  \centering
+  \caption{Découpage des données}
+  \label{tab:decoupage}
+  \small
+  \begin{tabular}{@{}l l r@{}}
+    \toprule
+    Ensemble & Période ou proportion & Observations \\
+    \midrule
+    Apprentissage & \acel{du ... au ...} & \acel{n} \\
+    Validation & \acel{du ... au ..., ou validation croisée} & \acel{n} \\
+    Test & \acel{du ... au ...} & \acel{n} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Référence naïve :} \acompleter{la règle utilisée et pourquoi elle est pertinente}
+  \item \textbf{Validation :} \acompleter{type (\texttt{TimeSeriesSplit}, \texttt{StratifiedKFold}...), nombre de plis, nombre de configurations essayées}
+  \item \textbf{Métrique principale :} \acompleter{nom, ce qu'elle mesure, unité, et pourquoi elle convient}
+  \item \textbf{Métriques secondaires :} \acompleter{une ou deux}
+  \item \textbf{Graine aléatoire :} 42.
+\end{itemize}
+
+% =====================================================================
+\section{Résultats}
+\label{sec:resultats}
+% Les FAITS : chiffres, figure, erreurs. Leur interprétation va dans
+% la section Discussion des résultats.
+% =====================================================================
+% En non supervisé ou en renforcement, adaptez les colonnes (silhouette,
+% variance expliquée, rendement, ratio de Sharpe, perte maximale...),
+% selon la section 3.3 de l'énoncé.
+\begin{table}[htbp]
+  \centering
+  \caption{Comparaison de la référence naïve et du modèle}
+  \label{tab:resultats}
+  \small
+  \begin{tabular}{@{}l cc cc@{}}
+    \toprule
+    & \multicolumn{2}{c}{\acel{métrique principale}} & \multicolumn{2}{c}{\acel{métrique secondaire}} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Modèle & Validation & Test & Validation & Test \\
+    \midrule
+    Référence : \acel{règle naïve} & \acel{0,00 $\pm$ 0,00} & \acel{0,00} & \acel{0,00 $\pm$ 0,00} & \acel{0,00} \\
+    \acel{algorithme retenu} & \acel{0,00 $\pm$ 0,00} & \acel{0,00} & \acel{0,00 $\pm$ 0,00} & \acel{0,00} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\insererfigure{fig3_description.png}{\acompleter{titre de la figure de résultat : prévision contre réel, matrice de confusion, groupes...}}{fig:3}
+
+\paragraph{Lecture des résultats.} \acompleter{comparaison chiffrée avec la référence (tableau~\ref{tab:resultats}) et lecture de la figure~\ref{fig:3}}
+
+\paragraph{Analyse des erreurs.} \acompleter{où et quand le modèle se trompe le plus : périodes, classes, montants}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Prédictions sur des observations non utilisées pour l'apprentissage}
+  \label{tab:illustration}
+  \small
+  \begin{tabular}{@{}l l l P{7cm}@{}}
+    \toprule
+    Observation & Prédiction & Valeur réelle & Commentaire \\
+    \midrule
+    \acel{date ou identifiant} & \acel{valeur} & \acel{valeur} & \acel{commentaire} \\
+    \acel{date ou identifiant} & \acel{valeur} & \acel{valeur} & \acel{commentaire} \\
+    \acel{date ou identifiant} & \acel{valeur} & \acel{valeur} & \acel{commentaire} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Discussion des résultats}
+\label{sec:discussion}
+% 8 à 12 lignes : ce que les résultats veulent dire, et leurs limites.
+% =====================================================================
+\paragraph{Réponse à l'objectif.} L'objectif fixé dans l'introduction est \acompleter{atteint ou non atteint}, car \acompleter{justification chiffrée}.
+
+\paragraph{Interprétation.} \acompleter{pourquoi le modèle fait mieux ou moins bien que la référence ; variables les plus influentes, sans confondre corrélation et causalité}
+
+\paragraph{Surapprentissage et généralisation.} \acompleter{score d'apprentissage contre score de test, stabilité selon la sous-période ou la graine}
+
+\paragraph{Comparaison avec les travaux liés.} \acompleter{vos résultats confirment-ils ou contredisent-ils ceux du tableau~\ref{tab:travaux} ? Pourquoi ?}
+
+\paragraph{Limites et biais.} \acompleter{limites des données et de la méthode ; biais de sélection, de survie, d'anticipation ; période couverte}
+
+\paragraph{Pistes d'amélioration.} \acompleter{deux pistes concrètes et réalisables}
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% 4 à 6 lignes : réponse directe à la problématique, apport, perspective.
+% =====================================================================
+\acompleter{réponse directe à la problématique, avec le chiffre clé, ce que le travail apporte, et une perspective}
+
+% =====================================================================
+%  RÉFÉRENCES ET CITATIONS
+%  Format : Auteur(s), « titre », revue ou éditeur, volume, pages, année.
+%  Pour une page web : organisme, titre, URL, date de consultation.
+%  Chaque référence doit être citée au moins une fois dans le texte.
+% =====================================================================
+\begin{thebibliography}{9}
+  \bibitem{donnees} \acompleter{source des données : organisme, titre du jeu, URL, date de consultation}
+  \bibitem{etat1} \acompleter{référence de l'état de l'art : auteurs, « titre », revue ou ouvrage, année}
+  \bibitem{lie1} \acompleter{travail lié 1 : auteurs, « titre », revue, année, lien}
+  \bibitem{lie2} \acompleter{travail lié 2 : auteurs, « titre », revue, année, lien}
+  \bibitem{sklearn} F.~Pedregosa \textit{et al.}, « Scikit-learn: Machine Learning in Python », \textit{Journal of Machine Learning Research}, vol.~12, p.~2825-2830, 2011.
+  \bibitem{support} Support du cours BD \& DS, notebook \texttt{Tp\_ML.ipynb}, ENCG-2026.
+\end{thebibliography}
+
+% =====================================================================
+%  ANNEXES
+% =====================================================================
+\appendix
+
+\section{Reproduction}
+\label{ann:reproduction}
+Version corrigée : étiquette \texttt{remise-finale} du dépôt \afficherlien.
+\begin{enumerate}
+  \item Cloner le dépôt : \texttt{git clone} suivi du lien ci-dessus.
+  \item Installer les dépendances : \texttt{pip install -r requirements.txt}.
+  \item Exécuter \texttt{notebooks/\acel{FXX\_CodeApogee}.ipynb} avec « Redémarrer et tout exécuter ».
+\end{enumerate}
+
+\section{Tableaux et figures complémentaires}
+\label{ann:complements}
+% Facultatif : résultats détaillés, figures supplémentaires, matrice de
+% confusion complète, courbe de validation. Supprimez cette annexe si
+% elle reste vide.
+\acompleter{éléments complémentaires, chacun appelé dans le texte, ou supprimer cette annexe}
+
+\section{Déclaration des outils d'IA}
+\label{ann:ia}
+% Reprend le fichier DECLARATION_IA.md du dépôt.
+\begin{table}[htbp]
+  \centering
+  \caption{Ressources et outils d'IA utilisés}
+  \label{tab:ia}
+  \small
+  \begin{tabular}{@{}P{3cm} P{4.8cm} P{3.3cm} P{4.4cm}@{}}
+    \toprule
+    Outil ou ressource & Usage précis & Parties concernées & Vérification effectuée \\
+    \midrule
+    \acel{outil et date} & \acel{usage} & \acel{sections} & \acel{vérification} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\acompleter{ou la phrase « Aucun outil d'IA utilisé »}
+
+\end{document}
